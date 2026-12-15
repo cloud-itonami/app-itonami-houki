@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-houki
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.houkilegalregistry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-houki")
+  (:iri-base "https://itonami.cloud/ns/houki-legal-registry#")
+
+  (class :houki-legal-registry/LegalDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:houki-legal-registry/DomainGovernedArtifact])
+    (:primary-key :houki-legal-registry/documentId)
+    (:required [:houki-legal-registry/documentId :houki-legal-registry/documentType :houki-legal-registry/title :houki-legal-registry/version :houki-legal-registry/registeredAt :houki-legal-registry/isActive])
+    (:invariant "Every document record must have a unique documentId and a valid documentType from the enum {tos, privacyPolicy, nda, contract, sla}.")
+    (:meaning "Data model entity representing a legal document stored as an AT Protocol record in collection com.etzhayyim.houki.document."))
+
+  (class :houki-legal-registry/ComplianceRule
+    (:extends [:kotoba/Resource])
+    (:implements [:houki-legal-registry/DomainGovernedArtifact])
+    (:primary-key :houki-legal-registry/ruleId)
+    (:required [:houki-legal-registry/ruleId :houki-legal-registry/ruleText :houki-legal-registry/severity :houki-legal-registry/sourceDocumentId :houki-legal-registry/extractedAt :houki-legal-registry/isEnforceable :houki-legal-registry/documentId])
+    (:invariant "Every rule record must reference a valid sourceDocumentId and have a severity in {low, medium, high, critical}.")
+    (:meaning "Data model entity representing a compliance rule stored as an AT Protocol record in collection com.etzhayyim.houki.rule."))
+
+  (class :houki-legal-registry/RuleBundle
+    (:extends [:kotoba/Resource])
+    (:implements [:houki-legal-registry/DomainGovernedArtifact])
+    (:primary-key :houki-legal-registry/bundleId)
+    (:required [:houki-legal-registry/bundleId :houki-legal-registry/bundleName :houki-legal-registry/ruleCount :houki-legal-registry/publishedAt :houki-legal-registry/isPublished :houki-legal-registry/bundleVersion :houki-legal-registry/ruleId :houki-legal-registry/endpointId])
+    (:invariant "A bundle must contain at least one rule and its ruleCount must equal the cardinality of its member rules.")
+    (:meaning "Data model entity representing a grouped collection of rules stored as an AT Protocol record in collection com.etzhayyim.houki.ruleBundle."))
+
+  (class :houki-legal-registry/DocumentRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:houki-legal-registry/DomainGovernedArtifact])
+    (:primary-key :houki-legal-registry/entryId)
+    (:required [:houki-legal-registry/entryId :houki-legal-registry/isicCode :houki-legal-registry/catalogCategory :houki-legal-registry/indexedAt :houki-legal-registry/isIndexed :houki-legal-registry/linkedDocumentId :houki-legal-registry/documentId])
+    (:invariant "Every indexed entry must carry a valid ISIC Rev.5 code and a non-null linkedDocumentId.")
+    (:meaning "Indexing layer that maps legal documents to ISIC Rev.5 classifications for catalog discovery."))
+
+  (class :houki-legal-registry/XrpcEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:houki-legal-registry/DomainGovernedArtifact])
+    (:primary-key :houki-legal-registry/endpointId)
+    (:required [:houki-legal-registry/endpointId :houki-legal-registry/routePath :houki-legal-registry/handlerFunction :houki-legal-registry/isDeployed :houki-legal-registry/lastDeployedAt :houki-legal-registry/compilationStatus :houki-legal-registry/bundleId])
+    (:invariant "Each route path must map to exactly one handler function and the route must match the pattern /xrpc/com.etzhayyim.houki.*.")
+    (:meaning "Adapter layer mapping XRPC route paths to kotoba slice functions for the houki plane."))
+
+  (relation :houki-legal-registry/documentContainsRule
+    (:from :houki-legal-registry/LegalDocument)
+    (:to :houki-legal-registry/ComplianceRule)
+    (:foreign-key :houki-legal-registry/documentId))
+
+  (relation :houki-legal-registry/ruleGroupedIntoBundle
+    (:from :houki-legal-registry/ComplianceRule)
+    (:to :houki-legal-registry/RuleBundle)
+    (:foreign-key :houki-legal-registry/ruleId))
+
+  (relation :houki-legal-registry/documentIndexedByEntry
+    (:from :houki-legal-registry/LegalDocument)
+    (:to :houki-legal-registry/DocumentRegistryEntry)
+    (:foreign-key :houki-legal-registry/documentId))
+
+  (relation :houki-legal-registry/endpointHandlesFunction
+    (:from :houki-legal-registry/XrpcEndpoint)
+    (:to :houki-legal-registry/RuleBundle)
+    (:foreign-key :houki-legal-registry/endpointId))
+
+  (relation :houki-legal-registry/bundleConsumedByEndpoint
+    (:from :houki-legal-registry/RuleBundle)
+    (:to :houki-legal-registry/XrpcEndpoint)
+    (:foreign-key :houki-legal-registry/bundleId))
+
+  (action :houki-legal-registry/register-legal-document
+    (:target :houki-legal-registry/LegalDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new corporate legal document in the houki registry as an AT Protocol record."))
+
+  (action :houki-legal-registry/extract-compliance-rule
+    (:target :houki-legal-registry/ComplianceRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Extracts a discrete compliance rule from a registered legal document and stores it as a record."))
+
+  (action :houki-legal-registry/publish-rule-bundle
+    (:target :houki-legal-registry/RuleBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a grouped collection of compliance rules for consumption by downstream actors."))
+
+  (action :houki-legal-registry/index-registry-entry
+    (:target :houki-legal-registry/DocumentRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates an indexed entry in the document registry catalog with ISIC classification."))
+
+  (action :houki-legal-registry/deploy-xrpc-endpoint
+    (:target :houki-legal-registry/XrpcEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys or updates a Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function."))
+
+)
