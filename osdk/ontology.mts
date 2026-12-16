@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-houki under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objLegalDocument = defineObject({
   apiName: "LegalDocument",
   displayName: "Legal Document",
   pluralDisplayName: "Legal Documents",
-  description: "A corporate legal document (ToS, privacy policy, NDA, contract, SLA) registered in the houki registry as an AT Protocol record.",
-  primaryKeyPropertyApiName: "documentId",
-  titlePropertyApiName: "documentId",
+  description: "A corporate legal document such as a Terms of Service, privacy policy, NDA, contract, or SLA registered in the houki registry.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    documentId: str(),
+    entityId: str(),
     documentType: str(),
     title: str(),
     version: str(),
-    registeredAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    effectiveDate: ts(),
+    isCurrent: bool(),
+    contentDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,22 +156,23 @@ export const objComplianceRule = defineObject({
   apiName: "ComplianceRule",
   displayName: "Compliance Rule",
   pluralDisplayName: "Compliance Rules",
-  description: "A discrete compliance rule extracted from a legal document, stored as an AT Protocol record in the houki collection.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+  description: "A discrete compliance obligation extracted from a legal document, suitable for machine evaluation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
+    entityId: str(),
+    ruleIdentifier: str(),
     ruleText: str(),
     severity: str(),
-    sourceDocumentId: str(),
-    extractedAt: ts(),
-    isEnforceable: bool(),
-    documentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    extractionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,23 +182,25 @@ export const objRuleBundle = defineObject({
   apiName: "RuleBundle",
   displayName: "Rule Bundle",
   pluralDisplayName: "Rule Bundles",
-  description: "A grouped collection of compliance rules packaged for consumption by downstream actors in the authority chain.",
-  primaryKeyPropertyApiName: "bundleId",
-  titlePropertyApiName: "bundleId",
+  description: "A grouped collection of compliance rules published for consumption by downstream actors in the authority chain.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    bundleId: str(),
+    entityId: str(),
     bundleName: str(),
+    bundleVersion: str(),
     ruleCount: int(),
     publishedAt: ts(),
     isPublished: bool(),
-    bundleVersion: str(),
-    ruleId: str(),
-    endpointId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bundleDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,24 +208,26 @@ export const objRuleBundle = defineObject({
 
 export const objDocumentRegistryEntry = defineObject({
   apiName: "DocumentRegistryEntry",
-  displayName: "Registry Entry",
-  pluralDisplayName: "Registry Entrys",
-  description: "An indexed entry in the document registry catalog, linking a legal document to its ISIC classification and metadata.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
+  displayName: "Document Registry Entry",
+  pluralDisplayName: "Document Registry Entrys",
+  description: "An index entry in the document registry catalog mapping legal documents to their ISIC classification and metadata.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entryId: str(),
+    entityId: str(),
     isicCode: str(),
-    catalogCategory: str(),
-    indexedAt: ts(),
-    isIndexed: bool(),
-    linkedDocumentId: str(),
-    documentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registryStatus: str(),
+    registeredAt: ts(),
+    lastModifiedAt: ts(),
+    catalogIndex: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,40 +237,33 @@ export const objXrpcEndpoint = defineObject({
   apiName: "XrpcEndpoint",
   displayName: "XRPC Endpoint",
   pluralDisplayName: "XRPC Endpoints",
-  description: "A Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function for the houki plane.",
-  primaryKeyPropertyApiName: "endpointId",
-  titlePropertyApiName: "endpointId",
+  description: "A Cloudflare Worker endpoint exposing houki functions via the AT Protocol XRPC interface.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    endpointId: str(),
-    routePath: str(),
-    handlerFunction: str(),
-    isDeployed: bool(),
-    lastDeployedAt: ts(),
-    compilationStatus: str(),
-    bundleId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    endpointPath: str(),
+    httpMethod: str(),
+    isOperational: bool(),
+    responseLatencyMs: dbl(),
+    lastHealthCheck: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDocumentContainsRule = defineLink({
-  apiName: "documentContainsRule",
+export const linkExtractedRules = defineLink({
+  apiName: "extractedRules",
   one: {
     object: objLegalDocument,
-    metadata: {
-      apiName: "rules",
-      displayName: "rules",
-      pluralDisplayName: "rules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objComplianceRule,
     metadata: {
       apiName: "sourceDocument",
       displayName: "sourceDocument",
@@ -225,82 +271,77 @@ export const linkDocumentContainsRule = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "documentId",
-});
-
-export const linkRuleGroupedIntoBundle = defineLink({
-  apiName: "ruleGroupedIntoBundle",
-  one: {
+  toMany: {
     object: objComplianceRule,
     metadata: {
-      apiName: "bundles",
-      displayName: "bundles",
-      pluralDisplayName: "bundles",
+      apiName: "extractedRules",
+      displayName: "extractedRules",
+      pluralDisplayName: "extractedRules",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objRuleBundle,
-    metadata: {
-      apiName: "memberRules",
-      displayName: "memberRules",
-      pluralDisplayName: "memberRules",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "ruleId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkDocumentIndexedByEntry = defineLink({
-  apiName: "documentIndexedByEntry",
+export const linkBundledRules = defineLink({
+  apiName: "bundledRules",
   one: {
-    object: objLegalDocument,
+    object: objRuleBundle,
     metadata: {
-      apiName: "registryEntries",
-      displayName: "registryEntries",
-      pluralDisplayName: "registryEntries",
+      apiName: "containingBundle",
+      displayName: "containingBundle",
+      pluralDisplayName: "containingBundle",
       visibility: "NORMAL",
     },
   },
   toMany: {
+    object: objComplianceRule,
+    metadata: {
+      apiName: "bundledRules",
+      displayName: "bundledRules",
+      pluralDisplayName: "bundledRules",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCatalogedDocument = defineLink({
+  apiName: "catalogedDocument",
+  one: {
     object: objDocumentRegistryEntry,
     metadata: {
-      apiName: "indexedDocument",
-      displayName: "indexedDocument",
-      pluralDisplayName: "indexedDocument",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "documentId",
-});
-
-export const linkEndpointHandlesFunction = defineLink({
-  apiName: "endpointHandlesFunction",
-  one: {
-    object: objXrpcEndpoint,
-    metadata: {
-      apiName: "servedBundles",
-      displayName: "servedBundles",
-      pluralDisplayName: "servedBundles",
+      apiName: "catalogedDocument",
+      displayName: "catalogedDocument",
+      pluralDisplayName: "catalogedDocument",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRuleBundle,
+    object: objLegalDocument,
     metadata: {
-      apiName: "servingEndpoint",
-      displayName: "servingEndpoint",
-      pluralDisplayName: "servingEndpoint",
+      apiName: "catalogEntries",
+      displayName: "catalogEntries",
+      pluralDisplayName: "catalogEntries",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "endpointId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkBundleConsumedByEndpoint = defineLink({
-  apiName: "bundleConsumedByEndpoint",
+export const linkServesEndpoint = defineLink({
+  apiName: "servesEndpoint",
   one: {
     object: objRuleBundle,
+    metadata: {
+      apiName: "servedBundle",
+      displayName: "servedBundle",
+      pluralDisplayName: "servedBundle",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objXrpcEndpoint,
     metadata: {
       apiName: "servingEndpoints",
       displayName: "servingEndpoints",
@@ -308,26 +349,86 @@ export const linkBundleConsumedByEndpoint = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objXrpcEndpoint,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRegisteredInCatalog = defineLink({
+  apiName: "registeredInCatalog",
+  one: {
+    object: objLegalDocument,
     metadata: {
-      apiName: "consumedBundles",
-      displayName: "consumedBundles",
-      pluralDisplayName: "consumedBundles",
+      apiName: "registeredDocument",
+      displayName: "registeredDocument",
+      pluralDisplayName: "registeredDocument",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "bundleId",
+  toMany: {
+    object: objDocumentRegistryEntry,
+    metadata: {
+      apiName: "registryEntries",
+      displayName: "registryEntries",
+      pluralDisplayName: "registryEntries",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "houkiLegalRegistryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "houkiLegalRegistryGovernedRecords",
+      displayName: "houkiLegalRegistryGovernedRecords",
+      pluralDisplayName: "houkiLegalRegistryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalDocument,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "houkiLegalRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "houkiLegalRegistryDomainItems",
+      displayName: "houkiLegalRegistryDomainItems",
+      pluralDisplayName: "houkiLegalRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalDocument,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterLegalDocument = defineCreateObjectAction({
   objectType: objLegalDocument,
   apiName: "register-legal-document",
   displayName: "Register Legal Document",
-  description: "Registers a new corporate legal document in the houki registry as an AT Protocol record.",
+  description: "Registers a new corporate legal document in the houki registry with version, jurisdiction, and content digest.",
   status: "active",
   parameterConfiguration: {
-    documentId: reqStr(),
+    entityId: reqStr(),
     documentType: reqStr(),
     title: reqStr(),
     version: reqStr(),
@@ -343,13 +444,13 @@ export const actionExtractComplianceRule = defineCreateObjectAction({
   objectType: objComplianceRule,
   apiName: "extract-compliance-rule",
   displayName: "Extract Compliance Rule",
-  description: "Extracts a discrete compliance rule from a registered legal document and stores it as a record.",
+  description: "Extracts a discrete compliance obligation from a source legal document and links it to the document.",
   status: "active",
   parameterConfiguration: {
-    ruleId: reqStr(),
+    entityId: reqStr(),
+    ruleIdentifier: reqStr(),
     ruleText: reqStr(),
     severity: reqStr(),
-    sourceDocumentId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +463,13 @@ export const actionPublishRuleBundle = defineCreateObjectAction({
   objectType: objRuleBundle,
   apiName: "publish-rule-bundle",
   displayName: "Publish Rule Bundle",
-  description: "Publishes a grouped collection of compliance rules for consumption by downstream actors.",
+  description: "Groups compliance rules into a versioned bundle and publishes it for downstream consumption.",
   status: "active",
   parameterConfiguration: {
-    bundleId: reqStr(),
+    entityId: reqStr(),
     bundleName: reqStr(),
+    bundleVersion: reqStr(),
     ruleCount: reqInt(),
-    publishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +482,13 @@ export const actionIndexRegistryEntry = defineCreateObjectAction({
   objectType: objDocumentRegistryEntry,
   apiName: "index-registry-entry",
   displayName: "Index Registry Entry",
-  description: "Creates or updates an indexed entry in the document registry catalog with ISIC classification.",
+  description: "Creates or updates a document registry catalog entry with ISIC classification and metadata.",
   status: "active",
   parameterConfiguration: {
-    entryId: reqStr(),
+    entityId: reqStr(),
     isicCode: reqStr(),
-    catalogCategory: reqStr(),
-    indexedAt: reqTs(),
+    registryStatus: reqStr(),
+    registeredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +501,13 @@ export const actionDeployXrpcEndpoint = defineCreateObjectAction({
   objectType: objXrpcEndpoint,
   apiName: "deploy-xrpc-endpoint",
   displayName: "Deploy XRPC Endpoint",
-  description: "Deploys or updates a Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function.",
+  description: "Registers or updates an XRPC endpoint definition and links it to the rule bundle it serves.",
   status: "active",
   parameterConfiguration: {
-    endpointId: reqStr(),
-    routePath: reqStr(),
-    handlerFunction: reqStr(),
-    isDeployed: reqBool(),
+    entityId: reqStr(),
+    endpointPath: reqStr(),
+    httpMethod: reqStr(),
+    isOperational: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -18,34 +18,35 @@ import type {
 
 export namespace RuleBundle {
   export type PropertyKeys =
-    | 'bundleId'
+    | 'bundleDigest'
     | 'bundleName'
     | 'bundleVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'ruleCount'
-    | 'ruleId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly memberRules: $SingleLinkAccessor<ComplianceRule>;
-    readonly servingEndpoint: $SingleLinkAccessor<XrpcEndpoint>;
-    readonly servingEndpoints: XrpcEndpoint.ObjectSet;
+    readonly containingBundle: ComplianceRule.ObjectSet;
+    readonly servedBundle: XrpcEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BundleId'
+     *   display name: 'BundleDigest'
      */
-    readonly bundleId: $PropType['string'];
+    readonly bundleDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +62,12 @@ export namespace RuleBundle {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
@@ -73,9 +80,9 @@ export namespace RuleBundle {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointId'
+     *   display name: 'EntityId'
      */
-    readonly endpointId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -97,21 +104,27 @@ export namespace RuleBundle {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'RuleCount'
      */
-    readonly ruleId: $PropType['string'] | undefined;
+    readonly ruleCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -145,16 +158,16 @@ export interface RuleBundle extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RuleBundle';
-  primaryKeyApiName: 'bundleId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RuleBundle.ObjectSet;
     props: RuleBundle.Props;
     linksType: RuleBundle.Links;
     strictProps: RuleBundle.StrictProps;
-    requiredProps: 'bundleId';
+    requiredProps: 'entityId';
     apiName: 'RuleBundle';
-    description: 'A grouped collection of compliance rules packaged for consumption by downstream actors in the authority chain.';
+    description: 'A grouped collection of compliance rules published for consumption by downstream actors in the authority chain.';
     displayName: 'Rule Bundle';
     icon: {
       type: 'blueprint';
@@ -163,26 +176,25 @@ export interface RuleBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      memberRules: $ObjectMetadata.Link<ComplianceRule, false>;
-      servingEndpoint: $ObjectMetadata.Link<XrpcEndpoint, false>;
-      servingEndpoints: $ObjectMetadata.Link<XrpcEndpoint, true>;
+      containingBundle: $ObjectMetadata.Link<ComplianceRule, true>;
+      servedBundle: $ObjectMetadata.Link<XrpcEndpoint, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'bundleId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BundleId'
+       *   display name: 'BundleDigest'
        */
-      bundleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      bundleDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +210,12 @@ export interface RuleBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -210,9 +228,9 @@ export interface RuleBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointId'
+       *   display name: 'EntityId'
        */
-      endpointId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,21 +252,27 @@ export interface RuleBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'RuleCount'
        */
-      ruleId: $PropertyDef<'string', 'nullable', 'single'>;
+      ruleCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -264,7 +288,7 @@ export interface RuleBundle extends $ObjectTypeDefinition {
     };
     rid: 'ri.RuleBundle';
     status: 'ACTIVE';
-    titleProperty: 'bundleId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -274,7 +298,7 @@ export const RuleBundle = {
   type: 'object',
   apiName: 'RuleBundle',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'bundleId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RuleBundle',

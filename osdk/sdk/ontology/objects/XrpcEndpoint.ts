@@ -17,38 +17,33 @@ import type {
 
 export namespace XrpcEndpoint {
   export type PropertyKeys =
-    | 'bundleId'
-    | 'compilationStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointId'
+    | 'endpointPath'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'handlerFunction'
-    | 'isDeployed'
-    | 'lastDeployedAt'
-    | 'routePath'
+    | 'httpMethod'
+    | 'isOperational'
+    | 'lastHealthCheck'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'responseLatencyMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly consumedBundles: $SingleLinkAccessor<RuleBundle>;
-    readonly servedBundles: RuleBundle.ObjectSet;
+    readonly servingEndpoints: $SingleLinkAccessor<RuleBundle>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BundleId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bundleId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompilationStatus'
-     */
-    readonly compilationStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +59,15 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointId'
+     *   display name: 'EndpointPath'
      */
-    readonly endpointId: $PropType['string'];
+    readonly endpointPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -82,27 +83,39 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'HandlerFunction'
+     *   display name: 'HttpMethod'
      */
-    readonly handlerFunction: $PropType['string'] | undefined;
+    readonly httpMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'IsOperational'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly isOperational: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'LastHealthCheck'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoutePath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly routePath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseLatencyMs'
+     */
+    readonly responseLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -136,16 +149,16 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'XrpcEndpoint';
-  primaryKeyApiName: 'endpointId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: XrpcEndpoint.ObjectSet;
     props: XrpcEndpoint.Props;
     linksType: XrpcEndpoint.Links;
     strictProps: XrpcEndpoint.StrictProps;
-    requiredProps: 'endpointId';
+    requiredProps: 'entityId';
     apiName: 'XrpcEndpoint';
-    description: 'A Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function for the houki plane.';
+    description: 'A Cloudflare Worker endpoint exposing houki functions via the AT Protocol XRPC interface.';
     displayName: 'XRPC Endpoint';
     icon: {
       type: 'blueprint';
@@ -154,31 +167,24 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      consumedBundles: $ObjectMetadata.Link<RuleBundle, false>;
-      servedBundles: $ObjectMetadata.Link<RuleBundle, true>;
+      servingEndpoints: $ObjectMetadata.Link<RuleBundle, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'endpointId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BundleId'
+       *   display name: 'CanonicalTargetId'
        */
-      bundleId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompilationStatus'
-       */
-      compilationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +200,15 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointId'
+       *   display name: 'EndpointPath'
        */
-      endpointId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      endpointPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,27 +224,39 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HandlerFunction'
+       *   display name: 'HttpMethod'
        */
-      handlerFunction: $PropertyDef<'string', 'nullable', 'single'>;
+      httpMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'IsOperational'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'LastHealthCheck'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoutePath'
+       *   display name: 'OntologyVerificationState'
        */
-      routePath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseLatencyMs'
+       */
+      responseLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -248,7 +272,7 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     };
     rid: 'ri.XrpcEndpoint';
     status: 'ACTIVE';
-    titleProperty: 'endpointId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -258,7 +282,7 @@ export const XrpcEndpoint = {
   type: 'object',
   apiName: 'XrpcEndpoint',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'endpointId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.XrpcEndpoint',

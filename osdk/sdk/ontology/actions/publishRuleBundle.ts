@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishRuleBundle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bundleId: {
-      displayName: 'BundleId';
+    bundleDigest: {
+      displayName: 'BundleDigest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     bundleName: {
@@ -25,6 +25,12 @@ export namespace publishRuleBundle {
     };
     bundleVersion: {
       displayName: 'BundleVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,10 +47,10 @@ export namespace publishRuleBundle {
       nullable: false;
       type: 'boolean';
     };
-    endpointId: {
-      displayName: 'EndpointId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -65,23 +71,29 @@ export namespace publishRuleBundle {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     ruleCount: {
       displayName: 'RuleCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    ruleId: {
-      displayName: 'RuleId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,20 +110,22 @@ export namespace publishRuleBundle {
   };
 
   /**
-   * Publishes a grouped collection of compliance rules for consumption by downstream actors.
+   * Groups compliance rules into a versioned bundle and publishes it for downstream consumption.
    */
   export interface Params {
-    readonly bundleId: ActionParam.PrimitiveType<'string'>;
+    readonly bundleDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly bundleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly bundleVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly bundleVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -119,11 +133,13 @@ export namespace publishRuleBundle {
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly ruleCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly ruleId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +149,7 @@ export namespace publishRuleBundle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publishes a grouped collection of compliance rules for consumption by downstream actors.
+     * Groups compliance rules into a versioned bundle and publishes it for downstream consumption.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishRuleBundle.Params,
@@ -148,31 +164,33 @@ export namespace publishRuleBundle {
 }
 
 /**
- * Publishes a grouped collection of compliance rules for consumption by downstream actors.
+ * Groups compliance rules into a versioned bundle and publishes it for downstream consumption.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bundleId
+ * @param {ActionParam.PrimitiveType<"string">} [bundleDigest]
  * @param {ActionParam.PrimitiveType<"string">} bundleName
- * @param {ActionParam.PrimitiveType<"string">} [bundleVersion]
+ * @param {ActionParam.PrimitiveType<"string">} bundleVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [endpointId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} ruleCount
- * @param {ActionParam.PrimitiveType<"string">} [ruleId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishRuleBundle extends ActionDefinition<publishRuleBundle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishRuleBundle';
-    description: 'Publishes a grouped collection of compliance rules for consumption by downstream actors.';
+    description: 'Groups compliance rules into a versioned bundle and publishes it for downstream consumption.';
     displayName: 'Publish Rule Bundle';
     modifiedEntities: {
       RuleBundle: {

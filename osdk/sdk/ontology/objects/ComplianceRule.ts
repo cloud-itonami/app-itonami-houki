@@ -18,26 +18,33 @@ import type {
 
 export namespace ComplianceRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'documentId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'extractedAt'
+    | 'extractionTimestamp'
     | 'governanceStatus'
-    | 'isEnforceable'
-    | 'ruleId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleIdentifier'
     | 'ruleText'
     | 'severity'
-    | 'sourceDocumentId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bundles: RuleBundle.ObjectSet;
-    readonly sourceDocument: $SingleLinkAccessor<LegalDocument>;
+    readonly bundledRules: $SingleLinkAccessor<RuleBundle>;
+    readonly extractedRules: $SingleLinkAccessor<LegalDocument>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,15 +54,15 @@ export namespace ComplianceRule {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentId'
-     */
-    readonly documentId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -65,9 +72,9 @@ export namespace ComplianceRule {
     /**
      *   property status: active
      *
-     *   display name: 'ExtractedAt'
+     *   display name: 'ExtractionTimestamp'
      */
-    readonly extractedAt: $PropType['timestamp'] | undefined;
+    readonly extractionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,15 +84,21 @@ export namespace ComplianceRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforceable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEnforceable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleIdentifier'
+     */
+    readonly ruleIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,12 +111,6 @@ export namespace ComplianceRule {
      *   display name: 'Severity'
      */
     readonly severity: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceDocumentId'
-     */
-    readonly sourceDocumentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +144,16 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ComplianceRule';
-  primaryKeyApiName: 'ruleId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ComplianceRule.ObjectSet;
     props: ComplianceRule.Props;
     linksType: ComplianceRule.Links;
     strictProps: ComplianceRule.StrictProps;
-    requiredProps: 'ruleId';
+    requiredProps: 'entityId';
     apiName: 'ComplianceRule';
-    description: 'A discrete compliance rule extracted from a legal document, stored as an AT Protocol record in the houki collection.';
+    description: 'A discrete compliance obligation extracted from a legal document, suitable for machine evaluation.';
     displayName: 'Compliance Rule';
     icon: {
       type: 'blueprint';
@@ -155,19 +162,25 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bundles: $ObjectMetadata.Link<RuleBundle, true>;
-      sourceDocument: $ObjectMetadata.Link<LegalDocument, false>;
+      bundledRules: $ObjectMetadata.Link<RuleBundle, false>;
+      extractedRules: $ObjectMetadata.Link<LegalDocument, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,15 +190,15 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentId'
-       */
-      documentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +208,9 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExtractedAt'
+       *   display name: 'ExtractionTimestamp'
        */
-      extractedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      extractionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,15 +220,21 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforceable'
+       *   display name: 'OntologyVerificationState'
        */
-      isEnforceable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleIdentifier'
+       */
+      ruleIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,12 +250,6 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceDocumentId'
-       */
-      sourceDocumentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -249,7 +262,7 @@ export interface ComplianceRule extends $ObjectTypeDefinition {
     };
     rid: 'ri.ComplianceRule';
     status: 'ACTIVE';
-    titleProperty: 'ruleId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const ComplianceRule = {
   type: 'object',
   apiName: 'ComplianceRule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ComplianceRule',
