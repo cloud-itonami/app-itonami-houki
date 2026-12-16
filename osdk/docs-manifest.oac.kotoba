@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-houki
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.houkilegalregistry.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-houki")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3143)
+    (:md/sha256 "0aa5a236bcf30f116face25b5524c68b1323c8256954c4302d3163e91dafd9e4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 11740)
+    (:md/sha256 "1d568248eea600e23466fa4400ff97af1d9503a149bb5bbcee49c03368f38c97"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 18383)
+    (:md/sha256 "c356e24614047932130855babacd6df529c982f275e4a0f1316da87b255d0ade"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "kotoba/README.md")
+    (:md/role :readme)
+    (:md/bytes 3776)
+    (:md/sha256 "943715eea64a96757c87a4fd8ae0350e1771237c89d22960ebcb719f3978aa57"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "xrpc-adapter/README.md")
+    (:md/role :readme)
+    (:md/bytes 1181)
+    (:md/sha256 "a9f02630c5d282a784067c4e7ac26c4e36dc99ff40dad3a44365f7f18d971681"))
+
+)

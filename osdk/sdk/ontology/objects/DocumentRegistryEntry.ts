@@ -17,31 +17,40 @@ import type {
 
 export namespace DocumentRegistryEntry {
   export type PropertyKeys =
-    | 'catalogCategory'
+    | 'canonicalTargetId'
+    | 'catalogIndex'
     | 'createdAt'
-    | 'documentId'
     | 'egressPermitted'
-    | 'entryId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'indexedAt'
     | 'isicCode'
-    | 'isIndexed'
-    | 'linkedDocumentId'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'registryStatus'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly indexedDocument: $SingleLinkAccessor<LegalDocument>;
+    readonly catalogedDocument: LegalDocument.ObjectSet;
+    readonly registryEntries: $SingleLinkAccessor<LegalDocument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CatalogCategory'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly catalogCategory: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogIndex'
+     */
+    readonly catalogIndex: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -51,21 +60,15 @@ export namespace DocumentRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'DocumentId'
-     */
-    readonly documentId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'];
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,27 +84,39 @@ export namespace DocumentRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IndexedAt'
-     */
-    readonly indexedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsicCode'
      */
     readonly isicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsIndexed'
+     *   display name: 'LastModifiedAt'
      */
-    readonly isIndexed: $PropType['boolean'] | undefined;
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LinkedDocumentId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly linkedDocumentId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistryStatus'
+     */
+    readonly registryStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,17 +150,17 @@ export interface DocumentRegistryEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DocumentRegistryEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DocumentRegistryEntry.ObjectSet;
     props: DocumentRegistryEntry.Props;
     linksType: DocumentRegistryEntry.Links;
     strictProps: DocumentRegistryEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'DocumentRegistryEntry';
-    description: 'An indexed entry in the document registry catalog, linking a legal document to its ISIC classification and metadata.';
-    displayName: 'Registry Entry';
+    description: 'An index entry in the document registry catalog mapping legal documents to their ISIC classification and metadata.';
+    displayName: 'Document Registry Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +168,31 @@ export interface DocumentRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      indexedDocument: $ObjectMetadata.Link<LegalDocument, false>;
+      catalogedDocument: $ObjectMetadata.Link<LegalDocument, true>;
+      registryEntries: $ObjectMetadata.Link<LegalDocument, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CatalogCategory'
+       *   display name: 'CanonicalTargetId'
        */
-      catalogCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogIndex'
+       */
+      catalogIndex: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,21 +202,15 @@ export interface DocumentRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DocumentId'
-       */
-      documentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +226,39 @@ export interface DocumentRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IndexedAt'
-       */
-      indexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsicCode'
        */
       isicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsIndexed'
+       *   display name: 'LastModifiedAt'
        */
-      isIndexed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LinkedDocumentId'
+       *   display name: 'OntologyVerificationState'
        */
-      linkedDocumentId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistryStatus'
+       */
+      registryStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +274,7 @@ export interface DocumentRegistryEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.DocumentRegistryEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +284,7 @@ export const DocumentRegistryEntry = {
   type: 'object',
   apiName: 'DocumentRegistryEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DocumentRegistryEntry',

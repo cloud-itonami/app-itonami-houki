@@ -10,7 +10,15 @@ export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
-export { ComplianceRule, DocumentRegistryEntry, LegalDocument, RuleBundle, XrpcEndpoint } from './ontology/objects.js';
+export {
+  ComplianceRule,
+  DocumentRegistryEntry,
+  RepositoryAnchor,
+  LegalDocument,
+  SekaiShushuDomain,
+  RuleBundle,
+  XrpcEndpoint,
+} from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
 export * as $Queries from './ontology/queries.js';

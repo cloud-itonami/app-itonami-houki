@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployXrpcEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bundleId: {
-      displayName: 'BundleId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    compilationStatus: {
-      displayName: 'CompilationStatus';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,8 +29,14 @@ export namespace deployXrpcEndpoint {
       nullable: false;
       type: 'boolean';
     };
-    endpointId: {
-      displayName: 'EndpointId';
+    endpointPath: {
+      displayName: 'EndpointPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,29 +53,41 @@ export namespace deployXrpcEndpoint {
       nullable: false;
       type: 'string';
     };
-    handlerFunction: {
-      displayName: 'HandlerFunction';
+    httpMethod: {
+      displayName: 'HttpMethod';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isDeployed: {
-      displayName: 'IsDeployed';
+    isOperational: {
+      displayName: 'IsOperational';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastDeployedAt: {
-      displayName: 'LastDeployedAt';
+    lastHealthCheck: {
+      displayName: 'LastHealthCheck';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    routePath: {
-      displayName: 'RoutePath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    responseLatencyMs: {
+      displayName: 'ResponseLatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace deployXrpcEndpoint {
   };
 
   /**
-   * Deploys or updates a Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function.
+   * Registers or updates an XRPC endpoint definition and links it to the rule bundle it serves.
    */
   export interface Params {
-    readonly bundleId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly compilationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointId: ActionParam.PrimitiveType<'string'>;
+    readonly endpointPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly handlerFunction: ActionParam.PrimitiveType<'string'>;
+    readonly httpMethod: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed: ActionParam.PrimitiveType<'boolean'>;
+    readonly isOperational: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastDeployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastHealthCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly routePath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly responseLatencyMs?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace deployXrpcEndpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys or updates a Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function.
+     * Registers or updates an XRPC endpoint definition and links it to the rule bundle it serves.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployXrpcEndpoint.Params,
@@ -140,30 +156,32 @@ export namespace deployXrpcEndpoint {
 }
 
 /**
- * Deploys or updates a Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function.
+ * Registers or updates an XRPC endpoint definition and links it to the rule bundle it serves.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bundleId]
- * @param {ActionParam.PrimitiveType<"string">} [compilationStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointId
+ * @param {ActionParam.PrimitiveType<"string">} endpointPath
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} handlerFunction
- * @param {ActionParam.PrimitiveType<"boolean">} isDeployed
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastDeployedAt]
- * @param {ActionParam.PrimitiveType<"string">} routePath
+ * @param {ActionParam.PrimitiveType<"string">} httpMethod
+ * @param {ActionParam.PrimitiveType<"boolean">} isOperational
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastHealthCheck]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [responseLatencyMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deployXrpcEndpoint extends ActionDefinition<deployXrpcEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployXrpcEndpoint';
-    description: 'Deploys or updates a Cloudflare Worker endpoint mapping an XRPC route to a kotoba slice function.';
+    description: 'Registers or updates an XRPC endpoint definition and links it to the rule bundle it serves.';
     displayName: 'Deploy XRPC Endpoint';
     modifiedEntities: {
       XrpcEndpoint: {
